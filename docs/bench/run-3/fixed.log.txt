@@ -1,0 +1,2 @@
+# events
+23m         Normal    ScalingReplicaSet   deployment/workers-fixed              Scaled up replica set workers-fixed-57d95d45d7 from 0 to 12

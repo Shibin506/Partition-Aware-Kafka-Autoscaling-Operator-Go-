@@ -78,37 +78,61 @@ The [k6 profile](bench/k6/traffic.js) (xk6-kafka) squeezes a daily curve into 20
 
 The [recorder](cmd/bench-recorder/main.go) samples lag, rates and replicas every second. It computes lag in seconds as the age of the oldest unconsumed message, from each partition's log-end-offset history, so it reads no messages. [`bench-report`](cmd/bench-report/main.go) turns the CSVs into a table. The [Benchmark workflow](.github/workflows/bench.yml) does all of this on a GitHub runner and attaches the CSVs and a chart.
 
-#### Results so far (CI, 4-vCPU GitHub runner, 20 min of load per policy)
+#### Results (CI, 4-vCPU GitHub runner, 20 min of load per policy)
 
-Two runs so far; neither measures what the operator can do yet, for the reasons below.
+[Run 3](docs/bench/run-3/) is the first run in which every policy completed on a cluster with room for all 12 workers. Each policy got the same k6 schedule of 19.07M messages with bursts to 50K msg/s. k6 dropped 0.1–1.1% of it when it fell behind, and caught up in bursts of up to 77K msg/s.
 
-| run | policy | messages | peak msg/s | avg pods | max lag | p99 lag | s over 5 s | scale events | flaps |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | this operator | 19.07M | 51,828 | 8.94 | 32.5 s | 29.5 s | 261 | 16 | 3 |
-| 1 | KEDA, defaults | 19.07M | 50,962 | 10.20 | 31.5 s | 27.5 s | 256 | 3 | 0 |
-| 1 | KEDA, 30 s window | 19.07M | 50,391 | 5.26 | 37.5 s | 36.5 s | 408 | 38 | 23 |
-| [2](docs/bench/run-2/) | this operator | 19.07M | 50,940 | 11.49 | 30.5 s | 28.5 s | 251 | 4 | 0 |
-| [2](docs/bench/run-2/) | KEDA, defaults | 19.07M | 50,325 | 10.10 | 32.5 s | 27.5 s | 273 | 4 | 0 |
-| [2](docs/bench/run-2/) | KEDA, 30 s window | 19.07M | 51,103 | 5.33 | 46.5 s | 43.5 s | 441 | 38 | 23 |
+| policy | messages | avg pods | vs fixed | max lag | p99 lag | seconds over 5 s | scale events | flaps* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fixed 12 pods | 18.94M | 12.00 | – | 11.5 s | 0.5 s | 1 | 0 | 0 |
+| **this operator** | 18.86M | **8.87** | **−26%** | 10.5 s | **3.5 s** | **4** | 10 | 1 |
+| KEDA, defaults | 19.01M | 8.93 | −26% | 29.5 s | 25.5 s | 101 | 11 | 0 |
+| KEDA, 30 s window | 19.06M | 4.77 | −60% | 27.5 s | 25.5 s | 382 | 42 | 30 |
 
-The fixed-12 baseline is missing from both runs.
+![benchmark chart](docs/bench/run-3/bench.svg)
 
-What these runs show:
+What run 3 shows:
 
-- **50K msg/s is reached.** k6 drives 50–52K msg/s at peak and 19M messages per run.
-- **The cluster was short of CPU, and that explains most of the lag.**
-  - The k6 pod reserved a whole CPU. On the one 4-vCPU node, next to Kafka and 12 workers, that left no room. In run 2, only 10 of the operator's 12 workers were ever ready; the other 2 stayed Pending. KEDA's 30 s run also never had more than 10 ready.
-  - With the fixed 12 workers already running, the k6 pod could not be scheduled at all, which is why the baseline is missing.
-  - The 10 ready workers peaked at ~43K msg/s. Every 50K burst therefore built ~30 s of lag, whatever the policy.
-- **The not-ready pods also exposed a bug in the operator.**
-  - The operator only learned a consumer's capacity while every replica was ready. Its only estimate was 436 msg/s, taken while the first consumer was still starting; the configured capacity is 5,000.
-  - With that estimate, 2K msg/s already looked like more than 12 pods' worth. So in run 2 the operator went to the 12-pod cap at the start and stayed there (11.49 avg pods, no flaps, no savings).
-  - In run 1 it averaged 8.94 pods but changed direction 3 times.
-- **Fixed since run 2:**
-  - k6 now reserves 250m of CPU. It has no limit, so it can still use as much as it needs.
-  - `bench/run.sh` fails within 2 minutes if k6 can't be scheduled, and prints what is allocated on the node.
-  - If replicas are still not ready 60 s after the last scale, the operator now learns from the ready ones ([`learn`](internal/scaler/scaler.go), tested in `TestLearnsRate`).
-- **Not claimed yet:** lag under 5 s, no flapping, and fewer pods than fixed on a cluster. The next run's results will go in [docs/bench](docs/bench/), whatever they show.
+- **Against KEDA with defaults:** the same pod count (8.87 vs 8.93), with 7× lower p99 lag (3.5 s vs 25.5 s) and 4 seconds over 5 s of lag instead of 101.
+- **Against fixed 12 pods:** 26% fewer pods, for a p99 lag of 3.5 s instead of 0.5 s. The worst moment was about the same (10.5 s vs 11.5 s): even 12 pods fall behind while k6 catches up at 77K msg/s.
+- **KEDA with a 30 s window** saves the most pods, but runs ~25 s behind at p99 and flaps 30 times.
+- **The operator learned the real consumer capacity** from the bursts: about 4–6K msg/s per pod, against a 5K limit in the demo consumer. It scaled down between bursts and back to the 12-partition cap when a burst arrived.
+
+Compared with the simulator's predictions and the goals:
+
+- **50K msg/s bursts:** reached.
+- **Lag under 5 s during bursts:** reached for 99% of the time, not always. Lag went over 5 s for 4 seconds, and the worst was 10.5 s.
+- **Pod savings:** 26% fewer than fixed in this run; the simulator predicts 36%.
+- **Flapping:** one flap, where the simulator predicts 4 on its longer trace. It scaled 12 → 4 → 3 and went back to 12 when the next burst came 25 s later.
+- **Variance:** this is one run on a shared CI runner. The earlier runs below had a different cluster setup, so they are not repeats.
+
+\* a flap is a reversal of scaling direction within 60 s of the previous change.
+
+<details>
+<summary>Earlier runs, and what they found</summary>
+
+| run | policy | avg pods | max lag | p99 lag | s over 5 s | flaps |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | this operator | 8.94 | 32.5 s | 29.5 s | 261 | 3 |
+| 1 | KEDA, defaults | 10.20 | 31.5 s | 27.5 s | 256 | 0 |
+| 1 | KEDA, 30 s window | 5.26 | 37.5 s | 36.5 s | 408 | 23 |
+| [2](docs/bench/run-2/) | this operator | 11.49 | 30.5 s | 28.5 s | 251 | 0 |
+| [2](docs/bench/run-2/) | KEDA, defaults | 10.10 | 32.5 s | 27.5 s | 273 | 0 |
+| [2](docs/bench/run-2/) | KEDA, 30 s window | 5.33 | 46.5 s | 43.5 s | 441 | 23 |
+
+Both runs lack the fixed baseline, and both had ~30 s of lag under every policy. The cause was the k6 pod's 1-CPU reservation:
+
+- **Fixed baseline:** with 12 workers and Kafka on the one 4-vCPU node, k6 could not be scheduled.
+- **Run 2, operator:** 2 of its 12 workers stayed Pending, and the 10 that ran topped out at ~43K msg/s.
+- **The operator bug this exposed:** it only learned consumer capacity while every replica was ready, so in run 2 it kept a 436 msg/s start-up estimate and sat at 12 pods.
+
+Fixed for run 3:
+
+- k6 reserves 250m of CPU, with no limit.
+- `bench/run.sh` fails fast if k6 can't be scheduled.
+- When replicas stay unready for 60 s after a scale, the operator learns from the ready ones.
+
+</details>
 
 ## Using it
 

@@ -1,0 +1,43 @@
+
+
+  █ THRESHOLDS 
+
+    kafka_writer_error_count
+    ✓ 'count == 0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    kafka_writer_acks_required.........: 1        min=1           max=1  
+    kafka_writer_async.................: 0.00%    0 out of 189396
+    kafka_writer_attempts_max..........: 0        min=0           max=0  
+    kafka_writer_batch_bytes...........: 23 MB    19 kB/s
+    kafka_writer_batch_max.............: 100      min=100         max=100
+    kafka_writer_batch_queue_seconds...: avg=0s      min=0s     med=0s      max=0s       p(90)=0s       p(95)=0s      
+    kafka_writer_batch_seconds.........: avg=99.75µs min=11.9µs med=32.93µs max=2.37ms   p(90)=254.96µs p(95)=365.48µs
+    kafka_writer_batch_size............: 189396   157.819014/s
+    kafka_writer_batch_timeout.........: 0s       min=0s          max=0s 
+    kafka_writer_error_count...........: 0        0/s
+    kafka_writer_message_bytes.........: 2.3 GB   1.9 MB/s
+    kafka_writer_message_count.........: 18939600 15781.90138/s
+    kafka_writer_read_timeout..........: 0s       min=0s          max=0s 
+    kafka_writer_retries_count.........: 0        0/s
+    kafka_writer_wait_seconds..........: avg=0s      min=0s     med=0s      max=0s       p(90)=0s       p(95)=0s      
+    kafka_writer_write_count...........: 18939600 15781.90138/s
+    kafka_writer_write_seconds.........: avg=9.97ms  min=1.19ms med=3.29ms  max=237.07ms p(90)=25.49ms  p(95)=36.54ms 
+    kafka_writer_write_timeout.........: 0s       min=0s          max=0s 
+
+    EXECUTION
+    dropped_iterations.................: 1292     1.076592/s
+    iteration_duration.................: avg=11.32ms min=1.49ms med=3.7ms   max=3.5s     p(90)=28.81ms  p(95)=40.68ms 
+    iterations.........................: 189396   157.819014/s
+    vus................................: 0        min=0           max=58 
+    vus_max............................: 80       min=50          max=80 
+
+    NETWORK
+    data_received......................: 0 B      0 B/s
+    data_sent..........................: 0 B      0 B/s
+
+
+

@@ -1,0 +1,24 @@
+# events
+46m         Normal    ScalingReplicaSet   deployment/workers-fixed                 Scaled up replica set workers-fixed-57d95d45d7 from 0 to 12
+23m         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled up replica set workers-operator-7bbdf465cc from 0 to 1
+19m         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled up replica set workers-operator-7bbdf465cc from 1 to 2
+19m         Normal    Scaled              consumerautoscaler/workers-operator      1 -> 2: need 5275 msg/s at 4172 msg/s per replica, 70% utilization
+19m         Normal    Scaled              consumerautoscaler/workers-operator      2 -> 3: need 5880 msg/s at 4172 msg/s per replica, 70% utilization
+19m         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled up replica set workers-operator-7bbdf465cc from 2 to 3
+19m         Normal    Scaled              consumerautoscaler/workers-operator      3 -> 12: need 38626 msg/s at 4345 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+17m         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled down replica set workers-operator-7bbdf465cc from 12 to 6
+17m         Normal    Scaled              consumerautoscaler/workers-operator      12 -> 6: need 13363 msg/s at 4228 msg/s per replica, 70% utilization
+16m         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled up replica set workers-operator-7bbdf465cc from 6 to 12
+16m         Normal    Scaled              consumerautoscaler/workers-operator      6 -> 12: need 38667 msg/s at 4228 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+5m15s       Normal    Scaled              consumerautoscaler/workers-operator      12 -> 4: need 4640 msg/s at 3948 msg/s per replica, 70% utilization
+5m15s       Normal    ScalingReplicaSet   deployment/workers-operator              Scaled down replica set workers-operator-7bbdf465cc from 12 to 4
+4m44s       Normal    Scaled              consumerautoscaler/workers-operator      4 -> 3: need 3782 msg/s at 3948 msg/s per replica, 70% utilization
+4m44s       Normal    ScalingReplicaSet   deployment/workers-operator              Scaled down replica set workers-operator-7bbdf465cc from 4 to 3
+4m19s       Normal    Scaled              consumerautoscaler/workers-operator      3 -> 12: need 67830 msg/s at 6096 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+4m19s       Normal    ScalingReplicaSet   deployment/workers-operator              Scaled up replica set workers-operator-7bbdf465cc from 3 to 12
+104s        Normal    ScalingReplicaSet   deployment/workers-operator              Scaled down replica set workers-operator-7bbdf465cc from 12 to 3
+104s        Normal    Scaled              consumerautoscaler/workers-operator      12 -> 3: idle
+99s         Normal    Scaled              consumerautoscaler/workers-operator      3 -> 1: idle
+99s         Normal    ScalingReplicaSet   deployment/workers-operator              Scaled down replica set workers-operator-7bbdf465cc from 3 to 1
+# status
+{"conditions":[{"lastTransitionTime":"2026-12-22T22:41:26Z","message":"12 partitions, lag 0","observedGeneration":1,"reason":"LagRead","status":"True","type":"Ready"},{"lastTransitionTime":"2026-12-22T23:02:45Z","message":"idle","observedGeneration":1,"reason":"ReadyForNewScale","status":"True","type":"AbleToScale"}],"consumeRate":"0","currentReplicas":1,"desiredReplicas":1,"lagSeconds":"0.0","lastSample":{"commitSum":18861800,"endSum":18861800,"time":"2026-12-22T23:04:25Z"},"lastScaleTime":"2026-12-22T23:02:50Z","learnedRateMilli":5854192,"partitions":12,"perReplicaRate":"5854","produceRate":"0","rateLowerBoundMilli":112121,"reason":"idle","recommendations":[{"replicas":1,"time":"2026-12-22T23:02:30Z"},{"replicas":1,"time":"2026-12-22T23:02:35Z"},{"replicas":1,"time":"2026-12-22T23:02:40Z"},{"replicas":1,"time":"2026-12-22T23:02:45Z"},{"replicas":1,"time":"2026-12-22T23:02:50Z"},{"replicas":1,"time":"2026-12-22T23:02:55Z"},{"replicas":1,"time":"2026-12-22T23:03:00Z"},{"replicas":1,"time":"2026-12-22T23:03:05Z"},{"replicas":1,"time":"2026-12-22T23:03:10Z"},{"replicas":1,"time":"2026-12-22T23:03:15Z"},{"replicas":1,"time":"2026-12-22T23:03:20Z"},{"replicas":1,"time":"2026-12-22T23:03:25Z"},{"replicas":1,"time":"2026-12-22T23:03:30Z"},{"replicas":1,"time":"2026-12-22T23:03:35Z"},{"replicas":1,"time":"2026-12-22T23:03:40Z"},{"replicas":1,"time":"2026-12-22T23:03:45Z"},{"replicas":1,"time":"2026-12-22T23:03:50Z"},{"replicas":1,"time":"2026-12-22T23:03:55Z"},{"replicas":1,"time":"2026-12-22T23:04:00Z"},{"replicas":1,"time":"2026-12-22T23:04:05Z"},{"replicas":1,"time":"2026-12-22T23:04:10Z"},{"replicas":1,"time":"2026-12-22T23:04:15Z"},{"replicas":1,"time":"2026-12-22T23:04:20Z"},{"replicas":1,"time":"2026-12-22T23:04:25Z"}]}

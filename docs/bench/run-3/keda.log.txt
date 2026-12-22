@@ -1,0 +1,43 @@
+# events
+46m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled up replica set workers-operator-7bbdf465cc from 0 to 1
+42m         Normal    Scaled               consumerautoscaler/workers-operator             1 -> 2: need 5275 msg/s at 4172 msg/s per replica, 70% utilization
+42m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled up replica set workers-operator-7bbdf465cc from 1 to 2
+42m         Normal    Scaled               consumerautoscaler/workers-operator             2 -> 3: need 5880 msg/s at 4172 msg/s per replica, 70% utilization
+42m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled up replica set workers-operator-7bbdf465cc from 2 to 3
+42m         Normal    Scaled               consumerautoscaler/workers-operator             3 -> 12: need 38626 msg/s at 4345 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+40m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled down replica set workers-operator-7bbdf465cc from 12 to 6
+40m         Normal    Scaled               consumerautoscaler/workers-operator             12 -> 6: need 13363 msg/s at 4228 msg/s per replica, 70% utilization
+39m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled up replica set workers-operator-7bbdf465cc from 6 to 12
+39m         Normal    Scaled               consumerautoscaler/workers-operator             6 -> 12: need 38667 msg/s at 4228 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+28m         Normal    Scaled               consumerautoscaler/workers-operator             12 -> 4: need 4640 msg/s at 3948 msg/s per replica, 70% utilization
+28m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled down replica set workers-operator-7bbdf465cc from 12 to 4
+27m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled down replica set workers-operator-7bbdf465cc from 4 to 3
+27m         Normal    Scaled               consumerautoscaler/workers-operator             4 -> 3: need 3782 msg/s at 3948 msg/s per replica, 70% utilization
+27m         Normal    Scaled               consumerautoscaler/workers-operator             3 -> 12: need 67830 msg/s at 6096 msg/s per replica, 70% utilization; capped at 12 (min of maxReplicas and partitions)
+27m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled up replica set workers-operator-7bbdf465cc from 3 to 12
+24m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled down replica set workers-operator-7bbdf465cc from 12 to 3
+24m         Normal    Scaled               consumerautoscaler/workers-operator             12 -> 3: idle
+24m         Normal    ScalingReplicaSet    deployment/workers-operator                     Scaled down replica set workers-operator-7bbdf465cc from 3 to 1
+24m         Normal    Scaled               consumerautoscaler/workers-operator             3 -> 1: idle
+23m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 0 to 1
+23m         Normal    KEDAScalersStarted   scaledobject/workers-keda                       Scaler kafka is built
+23m         Normal    KEDAScalersStarted   scaledobject/workers-keda                       Started scalers watch
+23m         Normal    ScaledObjectReady    scaledobject/workers-keda                       ScaledObject is ready for scaling
+19m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 1 to 2
+19m         Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 2; reason: external metric s0-kafka-orders-keda(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: workers-keda,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+19m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 2 to 4
+19m         Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 4; reason: external metric s0-kafka-orders-keda(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: workers-keda,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+19m         Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 8; reason: external metric s0-kafka-orders-keda(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: workers-keda,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+19m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 4 to 8
+18m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 8 to 12
+14m         Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 10; reason: All metrics below target
+14m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled down replica set workers-keda-8459cf47bb from 12 to 10
+13m         Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 7; reason: All metrics below target
+13m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled down replica set workers-keda-8459cf47bb from 10 to 7
+11m         Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled up replica set workers-keda-8459cf47bb from 7 to 12
+6m17s       Normal    ScalingReplicaSet    deployment/workers-keda                         Scaled down replica set workers-keda-8459cf47bb from 12 to 8
+6m17s       Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 8; reason: All metrics below target
+6m2s        Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 5; reason: All metrics below target
+4m17s       Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 10; reason: external metric s0-kafka-orders-keda(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: workers-keda,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+4m2s        Normal    SuccessfulRescale    horizontalpodautoscaler/keda-hpa-workers-keda   New size: 12; reason: external metric s0-kafka-orders-keda(&LabelSelector{MatchLabels:map[string]string{scaledobject.keda.sh/name: workers-keda,},MatchExpressions:[]LabelSelectorRequirement{},}) above target
+4m2s        Normal    ScalingReplicaSet    deployment/workers-keda                         (combined from similar events): Scaled up replica set workers-keda-8459cf47bb from 10 to 12

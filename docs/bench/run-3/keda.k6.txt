@@ -1,0 +1,43 @@
+
+
+  █ THRESHOLDS 
+
+    kafka_writer_error_count
+    ✓ 'count == 0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    kafka_writer_acks_required.........: 1        min=1           max=1  
+    kafka_writer_async.................: 0.00%    0 out of 190070
+    kafka_writer_attempts_max..........: 0        min=0           max=0  
+    kafka_writer_batch_bytes...........: 23 MB    20 kB/s
+    kafka_writer_batch_max.............: 100      min=100         max=100
+    kafka_writer_batch_queue_seconds...: avg=0s      min=0s     med=0s      max=0s       p(90)=0s      p(95)=0s      
+    kafka_writer_batch_seconds.........: avg=74.49µs min=10.5µs med=30.98µs max=1.93ms   p(90)=191.7µs p(95)=294.76µs
+    kafka_writer_batch_size............: 190070   158.379648/s
+    kafka_writer_batch_timeout.........: 0s       min=0s          max=0s 
+    kafka_writer_error_count...........: 0        0/s
+    kafka_writer_message_bytes.........: 2.3 GB   1.9 MB/s
+    kafka_writer_message_count.........: 19007000 15837.964818/s
+    kafka_writer_read_timeout..........: 0s       min=0s          max=0s 
+    kafka_writer_retries_count.........: 0        0/s
+    kafka_writer_wait_seconds..........: avg=0s      min=0s     med=0s      max=0s       p(90)=0s      p(95)=0s      
+    kafka_writer_write_count...........: 19007000 15837.964818/s
+    kafka_writer_write_seconds.........: avg=7.44ms  min=1.05ms med=3.09ms  max=193.14ms p(90)=19.17ms p(95)=29.47ms 
+    kafka_writer_write_timeout.........: 0s       min=0s          max=0s 
+
+    EXECUTION
+    dropped_iterations.................: 618      0.514961/s
+    iteration_duration.................: avg=8.43ms  min=1.55ms med=3.5ms   max=223.14ms p(90)=21.73ms p(95)=32.86ms 
+    iterations.........................: 190070   158.379648/s
+    vus................................: 0        min=0           max=51 
+    vus_max............................: 76       min=50          max=76 
+
+    NETWORK
+    data_received......................: 0 B      0 B/s
+    data_sent..........................: 0 B      0 B/s
+
+
+
