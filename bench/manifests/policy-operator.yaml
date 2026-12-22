@@ -1,0 +1,21 @@
+# This project's operator. maxReplicas is deliberately above the partition
+# count: the operator caps at 12 on its own.
+apiVersion: autoscaling.shibin.dev/v1alpha1
+kind: ConsumerAutoscaler
+metadata:
+  name: workers-operator
+  namespace: bench
+spec:
+  scaleTargetRef: {name: workers-operator}
+  kafka:
+    bootstrapServers: [bench-kafka-bootstrap.kafka:9092]
+    topic: orders-operator
+    consumerGroup: workers-operator
+  minReplicas: 1
+  maxReplicas: 30
+  pollInterval: 5s
+  policy:
+    targetLagSeconds: 5
+    targetUtilizationPercent: 70
+    lagPerReplica: 5000
+    scaleDownStabilization: 120s

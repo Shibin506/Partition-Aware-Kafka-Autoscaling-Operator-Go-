@@ -1,0 +1,24 @@
+apiVersion: autoscaling.shibin.dev/v1alpha1
+kind: ConsumerAutoscaler
+metadata:
+  name: orders-workers
+spec:
+  scaleTargetRef:
+    kind: Deployment
+    name: orders-workers
+  kafka:
+    bootstrapServers: ["my-cluster-kafka-bootstrap.kafka:9092"]
+    topic: orders
+    consumerGroup: orders-workers
+  minReplicas: 1
+  maxReplicas: 50        # the topic's partition count caps this anyway
+  pollInterval: 5s
+  policy:
+    targetLagSeconds: 5             # drain any backlog within ~5 s on top of the incoming rate
+    targetUtilizationPercent: 70    # plan for 70% of a pod's measured throughput
+    # messagesPerSecondPerReplica: 5000   # set it if you know it; otherwise it is learned
+    lagPerReplica: 5000             # used only until the per-pod rate has been measured
+    scaleUpCooldown: 0s
+    scaleDownStabilization: 120s
+    maxScaleDownStep: 0
+    partitionEfficientReplicas: true

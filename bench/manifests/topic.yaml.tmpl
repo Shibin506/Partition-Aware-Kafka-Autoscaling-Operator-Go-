@@ -1,0 +1,11 @@
+# Filled in by bench/run.sh (envsubst): ${POLICY}, ${REPLICAS}, ${DURATION_MIN}, ${RECORD_SECONDS}.
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: orders-${POLICY}
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: bench
+spec:
+  partitions: 12
+  replicas: 1

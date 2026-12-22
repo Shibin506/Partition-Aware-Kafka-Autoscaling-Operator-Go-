@@ -1,0 +1,25 @@
+# KEDA tuned to give pods back quickly (30 s scale-down window), a common
+# change when the default 5 minutes costs too much.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: workers-keda-fast
+  namespace: bench
+spec:
+  scaleTargetRef: {name: workers-keda-fast}
+  pollingInterval: 5
+  minReplicaCount: 1
+  maxReplicaCount: 30
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: bench-kafka-bootstrap.kafka:9092
+        consumerGroup: workers-keda-fast
+        topic: orders-keda-fast
+        lagThreshold: "5000"
+        offsetResetPolicy: earliest

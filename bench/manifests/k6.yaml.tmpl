@@ -1,0 +1,29 @@
+# Filled in by bench/run.sh (envsubst): ${POLICY}, ${REPLICAS}, ${DURATION_MIN}, ${RECORD_SECONDS}.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-${POLICY}
+  namespace: bench
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: k6
+          image: mostafamoradian/xk6-kafka@sha256:ffae038ef2c7333d57e7ab166069693bc4f7780a9b6f26202ccca1f5029e46c6
+          args: [run, --quiet, /scripts/traffic.js]
+          env:
+            - {name: BROKERS, value: bench-kafka-bootstrap.kafka:9092}
+            - {name: TOPIC, value: orders-${POLICY}}
+            - {name: DURATION_MIN, value: "${DURATION_MIN}"}
+            - {name: LOW_RATE, value: "2000"}
+            - {name: HIGH_RATE, value: "20000"}
+            - {name: PEAK_RATE, value: "50000"}
+            - {name: SEED, value: "1"}
+          volumeMounts: [{name: scripts, mountPath: /scripts}]
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+      volumes:
+        - name: scripts
+          configMap: {name: k6-scripts}

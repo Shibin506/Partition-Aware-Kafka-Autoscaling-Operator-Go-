@@ -1,0 +1,24 @@
+# Filled in by bench/run.sh (envsubst): ${POLICY}, ${REPLICAS}, ${DURATION_MIN}, ${RECORD_SECONDS}.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: recorder-${POLICY}
+  namespace: bench
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: recorder
+      restartPolicy: Never
+      containers:
+        - name: recorder
+          image: bench-tools:dev
+          imagePullPolicy: IfNotPresent
+          command: [/bench-recorder]
+          args:
+            - --brokers=bench-kafka-bootstrap.kafka:9092
+            - --topic=orders-${POLICY}
+            - --group=workers-${POLICY}
+            - --namespace=bench
+            - --deployment=workers-${POLICY}
+            - --duration=${RECORD_SECONDS}s

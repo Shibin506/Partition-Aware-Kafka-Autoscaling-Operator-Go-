@@ -1,0 +1,207 @@
+{
+  "title": "Kafka consumer autoscaler",
+  "uid": "kafka-lag-autoscaler",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus"
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(kafka_autoscaler_lag_messages, namespace)",
+        "refresh": 2
+      },
+      {
+        "name": "autoscaler",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(kafka_autoscaler_lag_messages{namespace=\"$namespace\"}, name)",
+        "refresh": 2
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Replicas",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_autoscaler_desired_replicas{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "set"
+        },
+        {
+          "refId": "B",
+          "expr": "kafka_autoscaler_recommended_replicas{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "needed (before stabilization)"
+        },
+        {
+          "refId": "C",
+          "expr": "kafka_autoscaler_partitions{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "partitions (cap)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Lag (seconds)",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_autoscaler_lag_seconds{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "lag seconds"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Throughput",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_autoscaler_produce_rate{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "produced/s"
+        },
+        {
+          "refId": "B",
+          "expr": "kafka_autoscaler_consume_rate{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "consumed/s"
+        },
+        {
+          "refId": "C",
+          "expr": "kafka_autoscaler_per_replica_rate{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "per replica/s"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Lag (messages)",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_autoscaler_lag_messages{namespace=\"$namespace\", name=\"$autoscaler\"}",
+          "legendFormat": "lag"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Scale events",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(kafka_autoscaler_scale_events_total{namespace=\"$namespace\", name=\"$autoscaler\"}[5m])",
+          "legendFormat": "{{direction}}"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(kafka_autoscaler_lag_read_errors_total{namespace=\"$namespace\", name=\"$autoscaler\"}[5m])",
+          "legendFormat": "lag read errors"
+        }
+      ]
+    }
+  ]
+}

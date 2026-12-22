@@ -1,0 +1,14 @@
+scenario diurnal: 120 min, base up to 20000 msg/s, bursts to 50000 msg/s; 12 partitions, 5000 msg/s per pod, 5s start-up, 2s rebalance pause
+
+policy               avg pods max pods max lag s  p99 lag   s > 5s  events  flaps   vs fixed
+fixed                   12.00       12       1.0      0.0        0       0      0        +0%
+keda (300s window)       9.50       12      36.0     30.0      813      66     13       -21%
+keda (30s window)        5.82       12      36.0     32.0     2767     272    148       -51%
+operator                 7.66       12       9.0      5.0       61      44      4       -36%
+scenario bursty: 60 min, base up to 12000 msg/s, bursts to 50000 msg/s; 12 partitions, 5000 msg/s per pod, 5s start-up, 2s rebalance pause
+
+policy               avg pods max pods max lag s  p99 lag   s > 5s  events  flaps   vs fixed
+fixed                   12.00       12       1.0      0.0        0       0      0        +0%
+keda (300s window)      10.98       12      36.0     25.0      435      40      9        -8%
+keda (30s window)        7.70       12      35.0     32.0     1655     164     92       -36%
+operator                11.98       12       8.0      0.0        3       1      0        -0%

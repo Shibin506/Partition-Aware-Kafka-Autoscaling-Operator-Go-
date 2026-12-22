@@ -1,0 +1,51 @@
+# Single-node Kafka (KRaft) managed by Strimzi, sized for a kind cluster on
+# a CI runner. Ephemeral storage: every benchmark starts clean.
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaNodePool
+metadata:
+  name: dual-role
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: bench
+spec:
+  replicas: 1
+  roles: [controller, broker]
+  storage:
+    type: ephemeral
+    kraftMetadata: shared
+  resources:
+    requests: {cpu: "1", memory: 2Gi}
+    limits: {memory: 2Gi}
+  jvmOptions:
+    -Xms: 1g
+    -Xmx: 1g
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: Kafka
+metadata:
+  name: bench
+  namespace: kafka
+  annotations:
+    strimzi.io/node-pools: enabled
+    strimzi.io/kraft: enabled
+spec:
+  kafka:
+    version: 4.0.0
+    metadataVersion: 4.0-IV3
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+      num.partitions: 12
+      # The default 3 s delay before the first rebalance of a new group
+      # would hide how fast each policy reacts.
+      group.initial.rebalance.delay.ms: 0
+  entityOperator:
+    topicOperator: {}

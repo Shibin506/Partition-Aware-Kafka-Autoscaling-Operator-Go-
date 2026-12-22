@@ -1,0 +1,338 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  name: consumerautoscalers.autoscaling.shibin.dev
+spec:
+  group: autoscaling.shibin.dev
+  names:
+    kind: ConsumerAutoscaler
+    listKind: ConsumerAutoscalerList
+    plural: consumerautoscalers
+    shortNames:
+    - cas
+    singular: consumerautoscaler
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.scaleTargetRef.name
+      name: Target
+      type: string
+    - jsonPath: .status.partitions
+      name: Partitions
+      type: integer
+    - jsonPath: .status.currentReplicas
+      name: Current
+      type: integer
+    - jsonPath: .status.desiredReplicas
+      name: Desired
+      type: integer
+    - jsonPath: .status.totalLag
+      name: Lag
+      type: integer
+    - jsonPath: .status.lagSeconds
+      name: Lag-s
+      type: string
+    - jsonPath: .status.reason
+      name: Reason
+      priority: 1
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          ConsumerAutoscaler scales a Kafka consumer Deployment on lag, capped at
+          the topic's partition count, with cooldowns.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ConsumerAutoscalerSpec defines the desired state of ConsumerAutoscaler.
+            properties:
+              kafka:
+                description: KafkaSource says where to read consumer lag from.
+                properties:
+                  bootstrapServers:
+                    description: Bootstrap servers, e.g. ["my-cluster-kafka-bootstrap.kafka:9092"].
+                    items:
+                      type: string
+                    minItems: 1
+                    type: array
+                  consumerGroup:
+                    description: Consumer group whose lag drives scaling.
+                    minLength: 1
+                    type: string
+                  topic:
+                    description: Topic the consumer group reads.
+                    minLength: 1
+                    type: string
+                required:
+                - bootstrapServers
+                - consumerGroup
+                - topic
+                type: object
+              maxReplicas:
+                description: |-
+                  Upper bound. The topic's partition count is always a second upper
+                  bound: a consumer past it would sit idle.
+                format: int32
+                minimum: 1
+                type: integer
+              minReplicas:
+                default: 1
+                format: int32
+                minimum: 0
+                type: integer
+              policy:
+                description: ScalingPolicy tunes how replicas follow lag.
+                properties:
+                  lagPerReplica:
+                    default: 1000
+                    description: |-
+                      Fallback while the per-replica rate is unknown: one replica per this
+                      many messages of lag (the classic lag-threshold rule).
+                    format: int64
+                    minimum: 1
+                    type: integer
+                  maxScaleDownStep:
+                    default: 0
+                    description: Most replicas removed in one scale-down. 0 means
+                      no limit.
+                    format: int32
+                    minimum: 0
+                    type: integer
+                  messagesPerSecondPerReplica:
+                    description: |-
+                      Messages per second one replica can process. When unset the operator
+                      learns it from what the consumers achieve while they are behind.
+                    format: int64
+                    minimum: 1
+                    type: integer
+                  partitionEfficientReplicas:
+                    default: true
+                    description: |-
+                      Round replica counts down to the smallest count that gives each
+                      consumer the same number of partitions (12 partitions: 5 consumers
+                      still leaves some with 3, so use 4).
+                    type: boolean
+                  scaleDownStabilization:
+                    default: 120s
+                    description: |-
+                      Scale down only to the highest recommendation seen in this window, and
+                      no sooner than this long after the last scaling event.
+                    type: string
+                  scaleUpCooldown:
+                    default: 0s
+                    description: |-
+                      Minimum time between two scale-ups. Lag grows faster than pods start,
+                      so the default does not delay scale-ups at all.
+                    type: string
+                  targetLagSeconds:
+                    default: 5
+                    description: |-
+                      Lag the group should be able to drain within, in seconds, on top of
+                      keeping up with the incoming rate. Lower means more replicas.
+                    format: int32
+                    minimum: 1
+                    type: integer
+                  targetUtilizationPercent:
+                    default: 70
+                    description: |-
+                      Percentage of the per-replica rate to plan for; the rest is headroom
+                      for rebalance pauses and noise.
+                    format: int32
+                    maximum: 100
+                    minimum: 10
+                    type: integer
+                type: object
+              pollInterval:
+                default: 5s
+                description: How often lag is read.
+                type: string
+              scaleTargetRef:
+                description: ScaleTargetRef names the workload whose replica count
+                  is managed.
+                properties:
+                  kind:
+                    default: Deployment
+                    description: Kind of the target. Deployment and StatefulSet are
+                      supported.
+                    enum:
+                    - Deployment
+                    - StatefulSet
+                    type: string
+                  name:
+                    description: Name of the target in the autoscaler's namespace.
+                    minLength: 1
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - kafka
+            - maxReplicas
+            - scaleTargetRef
+            type: object
+          status:
+            description: ConsumerAutoscalerStatus defines the observed state of ConsumerAutoscaler.
+            properties:
+              conditions:
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              consumeRate:
+                description: Messages per second the group commits.
+                type: string
+              currentReplicas:
+                format: int32
+                type: integer
+              desiredReplicas:
+                format: int32
+                type: integer
+              lagSeconds:
+                description: 'Lag divided by the consume rate: roughly how far behind
+                  the group is.'
+                type: string
+              lastSample:
+                description: OffsetSample is the previous offset reading, used to
+                  turn offsets into rates.
+                properties:
+                  commitSum:
+                    format: int64
+                    type: integer
+                  endSum:
+                    format: int64
+                    type: integer
+                  time:
+                    format: date-time
+                    type: string
+                required:
+                - commitSum
+                - endSum
+                - time
+                type: object
+              lastScaleTime:
+                format: date-time
+                type: string
+              learnedRateMilli:
+                description: |-
+                  Learned per-replica rate from saturated samples, in milli-messages
+                  per second (integers keep the API free of floats).
+                format: int64
+                type: integer
+              partitions:
+                format: int32
+                type: integer
+              perReplicaRate:
+                description: Messages per second per replica used for the last decision.
+                type: string
+              produceRate:
+                description: Incoming messages per second, from log-end offsets.
+                type: string
+              rateLowerBoundMilli:
+                description: |-
+                  Largest per-replica rate seen while the group kept up, in
+                  milli-messages per second: a lower bound until a saturated sample.
+                format: int64
+                type: integer
+              reason:
+                description: Why the last decision was made.
+                type: string
+              recommendations:
+                items:
+                  description: |-
+                    Recommendation is one past desired-replica computation, kept for the
+                    scale-down stabilization window.
+                  properties:
+                    replicas:
+                      format: int32
+                      type: integer
+                    time:
+                      format: date-time
+                      type: string
+                  required:
+                  - replicas
+                  - time
+                  type: object
+                type: array
+              totalLag:
+                description: Total lag of the group on the topic, in messages.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,22 @@
+# KEDA's Kafka scaler with its defaults (HPA: no scale-up delay, 300 s
+# scale-down stabilization; KEDA caps at the partition count because
+# allowIdleConsumers is false). lagThreshold 5000 = one pod per second of a
+# pod's work, the same starting point the operator's lagPerReplica uses.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: workers-keda
+  namespace: bench
+spec:
+  scaleTargetRef: {name: workers-keda}
+  pollingInterval: 5
+  minReplicaCount: 1
+  maxReplicaCount: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: bench-kafka-bootstrap.kafka:9092
+        consumerGroup: workers-keda
+        topic: orders-keda
+        lagThreshold: "5000"
+        offsetResetPolicy: earliest

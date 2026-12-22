@@ -1,0 +1,34 @@
+# Filled in by bench/run.sh (envsubst): ${POLICY}, ${REPLICAS}, ${DURATION_MIN}, ${RECORD_SECONDS}.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workers-${POLICY}
+  namespace: bench
+spec:
+  replicas: ${REPLICAS}
+  selector:
+    matchLabels: {app: workers-${POLICY}}
+  template:
+    metadata:
+      labels: {app: workers-${POLICY}}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      terminationGracePeriodSeconds: 15
+      containers:
+        - name: consumer
+          image: bench-tools:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: BROKERS, value: bench-kafka-bootstrap.kafka:9092}
+            - {name: TOPIC, value: orders-${POLICY}}
+            - {name: GROUP, value: workers-${POLICY}}
+            - {name: RATE_PER_POD, value: "5000"}
+          ports: [{name: metrics, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 1
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}

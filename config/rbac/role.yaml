@@ -1,0 +1,50 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - statefulsets
+  verbs:
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - autoscaling.shibin.dev
+  resources:
+  - consumerautoscalers
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - autoscaling.shibin.dev
+  resources:
+  - consumerautoscalers/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - autoscaling.shibin.dev
+  resources:
+  - consumerautoscalers/status
+  verbs:
+  - get
+  - patch
+  - update
