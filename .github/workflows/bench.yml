@@ -39,25 +39,47 @@ jobs:
           chmod +x kind && sudo mv kind /usr/local/bin/
       - name: Cluster, Strimzi, Kafka, KEDA, operator
         run: bench/setup.sh
-      - name: Run operator
-        run: bench/run.sh operator
-      - name: Run KEDA (defaults)
-        run: bench/run.sh keda
-      - name: Run KEDA (30 s scale-down window)
-        run: bench/run.sh keda-fast
+      # The fixed baseline runs first: it shows what the runner itself can
+      # sustain, so the autoscalers' lag can be read against it.
       - name: Run fixed 12 pods
         run: bench/run.sh fixed
+      - name: Run operator
+        if: success() || failure()
+        run: bench/run.sh operator
+      - name: Run KEDA (defaults)
+        if: success() || failure()
+        run: bench/run.sh keda
+      - name: Run KEDA (30 s scale-down window)
+        if: success() || failure()
+        run: bench/run.sh keda-fast
       - name: Report
         if: always()
         run: |
           cd bench/results
           args=""
-          for p in operator keda keda-fast fixed; do [ -s "$p.csv" ] && args="$args $p=$p.csv"; done
+          for p in fixed operator keda keda-fast; do
+            if [ -s "$p.csv" ]; then args="$args $p=$p.csv"; fi
+          done
           go run ../../cmd/bench-report $args | tee summary.md
           go run ../../cmd/plot -o bench.svg -max-lag 60 -title "kind + Strimzi, ${DURATION_MIN} min, bursts to 50K msg/s" $args
-          { echo "## Benchmark"; cat summary.md; echo; for p in operator keda keda-fast fixed; do
-              [ -f "$p.k6.txt" ] && { echo "<details><summary>k6: $p</summary>"; echo; echo '```'; grep -E "kafka_writer_(message|error)_count|iterations|dropped" "$p.k6.txt"; echo '```'; echo "</details>"; }
-            done; } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Benchmark"; cat summary.md; echo
+            for p in fixed operator keda keda-fast; do
+              if [ -f "$p.k6.txt" ]; then
+                echo "<details><summary>k6: $p</summary>"; echo; echo '```'
+                grep -E "kafka_writer_(message|error)_count|iterations|dropped" "$p.k6.txt" || true
+                echo '```'; echo "</details>"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Results in the log
+        if: always()
+        # Artifacts expire; the log keeps a copy that can be restored with
+        # sed -n '/^BEGIN-RESULTS/,/^END-RESULTS/p' | sed '1d;$d' | base64 -d | tar -xz
+        run: |
+          echo "BEGIN-RESULTS"
+          tar -C bench/results -cz --exclude='*.log' . | base64 -w 120
+          echo "END-RESULTS"
       - name: Operator logs
         if: always()
         run: kubectl -n kafka-lag-autoscaler-system logs deploy/kafka-lag-autoscaler-controller-manager --tail=300 > bench/results/operator-manager.log || true

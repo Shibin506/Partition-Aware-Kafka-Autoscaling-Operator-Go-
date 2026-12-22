@@ -78,7 +78,22 @@ The [k6 profile](bench/k6/traffic.js) (xk6-kafka) squeezes a daily curve into 20
 
 The [recorder](cmd/bench-recorder/main.go) samples lag, rates and replicas every second. It computes lag in seconds as the age of the oldest unconsumed message, from each partition's log-end-offset history, so it reads no messages. [`bench-report`](cmd/bench-report/main.go) turns the CSVs into a table. The [Benchmark workflow](.github/workflows/bench.yml) does all of this on a GitHub runner and attaches the CSVs and a chart.
 
-Results from CI are added here once the workflow has run: see [docs/bench](docs/bench/).
+#### First run (CI, 4-vCPU GitHub runner, 20 min of load per policy)
+
+| run | messages | peak msg/s | avg pods | max pods | max lag | p99 lag | s over 5 s | scale events | flaps |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| this operator | 19.07M | 51,828 | **8.94** | 12 | 32.5 s | 29.5 s | 261 | 16 | 3 |
+| KEDA, defaults | 19.07M | 50,962 | 10.20 | 12 | 31.5 s | 27.5 s | 256 | 3 | 0 |
+| KEDA, 30 s window | 19.07M | 50,391 | 5.26 | 12 | 37.5 s | 36.5 s | 408 | 38 | 23 |
+| fixed 12 pods | – | – | 12 | 12 | – | – | – | – | – |
+
+What this run shows, and what it does not:
+
+- **50K msg/s was reached.** k6 drove 51.8K msg/s at peak and 19M messages per run.
+- **Fewer pods.** The operator averaged 8.94 pods: 25% fewer than a fixed 12 and 12% fewer than KEDA with defaults.
+- **Lag under 5 s was *not* reached on this runner.** During the 50K bursts every policy reached the 12-pod partition cap and still fell ~30 s behind. Kafka, k6 and up to 12 consumers all share 4 vCPUs, so the consumers cannot reach their 5,000 msg/s each. The operator's lag was about the same as KEDA's defaults; the simulator's 9 s worst case assumes pods actually get that throughput.
+- **Not flap-free.** The operator reversed direction 3 times within 60 s. KEDA with defaults had 0 (but kept more pods); KEDA with a 30 s window had 23.
+- **The fixed-12 baseline is missing from this run.** Its k6 job timed out. The workflow now runs that baseline first and records diagnostics; the results of the rerun will go in [docs/bench](docs/bench/).
 
 ## Using it
 

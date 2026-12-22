@@ -39,7 +39,22 @@ sleep 20 # a quiet baseline before the load
 render k6 | kubectl apply -f -
 
 kubectl -n bench wait "job/k6-$POLICY" --for=condition=Complete --timeout=$(( DURATION_MIN * 60 + 600 ))s \
-  || { kubectl -n bench logs "job/k6-$POLICY" | tail -40; exit 1; }
+  || {
+    echo "k6 did not finish; state of the bench namespace:"
+    kubectl -n bench get pods -o wide || true
+    kubectl -n bench describe job "k6-$POLICY" | tail -20 || true
+    kubectl -n bench describe pods -l "job-name=k6-$POLICY" | tail -30 || true
+    kubectl -n bench logs "job/k6-$POLICY" --tail=60 || true
+    kubectl top nodes || true
+    # Clean up anyway, so the next policy still gets a run.
+    kubectl -n bench delete deploy "workers-$POLICY" --wait=true || true
+    kubectl -n bench delete job "k6-$POLICY" "recorder-$POLICY" || true
+    kubectl -n kafka delete kafkatopic "orders-$POLICY" || true
+    case "$POLICY" in
+      operator|keda|keda-fast) kubectl delete -f "bench/manifests/policy-$POLICY.yaml" || true ;;
+    esac
+    exit 1
+  }
 kubectl -n bench logs "job/k6-$POLICY" > "$OUT/$POLICY.k6.txt"
 kubectl -n bench wait "job/recorder-$POLICY" --for=condition=Complete --timeout=600s
 # stdout is CSV; anything else in the log is a warning from stderr.
