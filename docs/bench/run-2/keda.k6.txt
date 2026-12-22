@@ -1,0 +1,43 @@
+
+
+  █ THRESHOLDS 
+
+    kafka_writer_error_count
+    ✓ 'count == 0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    kafka_writer_acks_required.........: 1        min=1           max=1  
+    kafka_writer_async.................: 0.00%    0 out of 190669
+    kafka_writer_attempts_max..........: 0        min=0           max=0  
+    kafka_writer_batch_bytes...........: 24 MB    20 kB/s
+    kafka_writer_batch_max.............: 100      min=100         max=100
+    kafka_writer_batch_queue_seconds...: avg=0s     min=0s       med=0s      max=0s       p(90)=0s      p(95)=0s     
+    kafka_writer_batch_seconds.........: avg=22.5µs min=6.26µs   med=18.91µs max=983.13µs p(90)=29.09µs p(95)=42.99µs
+    kafka_writer_batch_size............: 190669   158.879889/s
+    kafka_writer_batch_timeout.........: 0s       min=0s          max=0s 
+    kafka_writer_error_count...........: 0        0/s
+    kafka_writer_message_bytes.........: 2.3 GB   2.0 MB/s
+    kafka_writer_message_count.........: 19066900 15887.98893/s
+    kafka_writer_read_timeout..........: 0s       min=0s          max=0s 
+    kafka_writer_retries_count.........: 0        0/s
+    kafka_writer_wait_seconds..........: avg=0s     min=0s       med=0s      max=0s       p(90)=0s      p(95)=0s     
+    kafka_writer_write_count...........: 19066900 15887.98893/s
+    kafka_writer_write_seconds.........: avg=2.25ms min=626.58µs med=1.89ms  max=98.31ms  p(90)=2.91ms  p(95)=4.29ms 
+    kafka_writer_write_timeout.........: 0s       min=0s          max=0s 
+
+    EXECUTION
+    dropped_iterations.................: 19       0.015832/s
+    iteration_duration.................: avg=2.56ms min=863.72µs med=2.15ms  max=146.35ms p(90)=3.26ms  p(95)=4.72ms 
+    iterations.........................: 190669   158.879889/s
+    vus................................: 0        min=0           max=22 
+    vus_max............................: 53       min=50          max=53 
+
+    NETWORK
+    data_received......................: 0 B      0 B/s
+    data_sent..........................: 0 B      0 B/s
+
+
+

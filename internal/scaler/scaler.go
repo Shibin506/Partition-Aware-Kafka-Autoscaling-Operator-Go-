@@ -60,7 +60,8 @@ type Observation struct {
 	Now        time.Time
 	Partitions int32
 	Current    int32
-	// Replicas that are ready (consuming). Learning waits until all are.
+	// Replicas that are ready (consuming). Learning waits until all are,
+	// or until readySettle has passed since the last scale (see learn).
 	Ready int32
 	Lag   int64
 	// Rates in messages/second over the last poll interval. RatesKnown is
@@ -104,7 +105,9 @@ type Decision struct {
 }
 
 // Two kinds of evidence about the per-replica rate c, both taken only when
-// every replica is ready:
+// every replica is ready, or when some have stayed unready for readySettle
+// after the last scale (pods that cannot be scheduled, for example); the
+// group has then settled on the ready ones, and those are counted:
 //
 //   - Saturated (at least saturatedLagSeconds and saturatedMinLag of lag):
 //     the group runs flat out, so consume rate / effective consumers
@@ -120,6 +123,7 @@ const (
 	saturatedMinLag     = 100
 	learnWeightUp       = 0.5
 	learnWeightDown     = 0.05
+	readySettle         = 60 * time.Second
 )
 
 // Decide returns the replica count for this observation and the new state.
@@ -171,10 +175,17 @@ func lagSeconds(o Observation) float64 {
 
 // learn updates the per-replica rate estimates (see the constants above).
 func learn(p Policy, o Observation, s State, partitions int32) State {
-	if !o.RatesKnown || o.Current <= 0 || o.Ready != o.Current || o.ConsumeRate <= 0 {
+	if !o.RatesKnown || o.Current <= 0 || o.Ready <= 0 || o.ConsumeRate <= 0 {
 		return s
 	}
-	sample := o.ConsumeRate / effectiveConsumers(o.Current, partitions, p.PartitionEfficient)
+	consumers := o.Current
+	if o.Ready < o.Current {
+		if o.Now.Sub(s.LastScale) < readySettle {
+			return s // still starting or rebalancing
+		}
+		consumers = o.Ready
+	}
+	sample := o.ConsumeRate / effectiveConsumers(consumers, partitions, p.PartitionEfficient)
 	switch {
 	case o.Lag >= saturatedMinLag && float64(o.Lag) >= saturatedLagSeconds*o.ConsumeRate:
 		switch {

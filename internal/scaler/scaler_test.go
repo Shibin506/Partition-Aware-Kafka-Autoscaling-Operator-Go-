@@ -158,11 +158,21 @@ func TestLearnsRate(t *testing.T) {
 	if d.Replicas != 12 {
 		t.Fatalf("want 12, got %d (%s)", d.Replicas, d.Reason)
 	}
-	// Not all replicas ready: no learning.
+	// Not all replicas ready right after a scale: no learning.
 	_, s2 := Decide(p, Observation{Now: t0.Add(25 * time.Second), Partitions: 12, Current: 12, Ready: 8, Lag: 50_000,
 		ProduceRate: 6000, ConsumeRate: 3000, RatesKnown: true}, s)
 	if s2.LearnedRate != 1500 {
 		t.Fatalf("learned with pods not ready: %v", s2.LearnedRate)
+	}
+	// Still 8 of 12 ready long after the scale (pods that cannot be
+	// scheduled): learn from the 8 that consume. 8 consumers on 12
+	// partitions behave like 6, so 24000 msg/s is 4000 each.
+	s3 := s2
+	s3.LastScale = t0
+	_, s3 = Decide(p, Observation{Now: t0.Add(2 * time.Minute), Partitions: 12, Current: 12, Ready: 8, Lag: 50_000,
+		ProduceRate: 30_000, ConsumeRate: 24_000, RatesKnown: true}, s3)
+	if want := 0.5*4000 + 0.5*1500; math.Abs(s3.LearnedRate-want) > 1e-9 {
+		t.Fatalf("settled, not all ready: got %v want %v", s3.LearnedRate, want)
 	}
 	// Saturated samples move the estimate up quickly...
 	_, s = Decide(p, Observation{Now: t0.Add(30 * time.Second), Partitions: 12, Current: 12, Ready: 12, Lag: 50_000,

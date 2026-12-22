@@ -1,0 +1,42 @@
+
+
+  █ THRESHOLDS 
+
+    kafka_writer_error_count
+    ✓ 'count == 0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    kafka_writer_acks_required.........: 1        min=1           max=1  
+    kafka_writer_async.................: 0.00%    0 out of 190688
+    kafka_writer_attempts_max..........: 0        min=0           max=0  
+    kafka_writer_batch_bytes...........: 24 MB    20 kB/s
+    kafka_writer_batch_max.............: 100      min=100         max=100
+    kafka_writer_batch_queue_seconds...: avg=0s      min=0s       med=0s      max=0s       p(90)=0s      p(95)=0s     
+    kafka_writer_batch_seconds.........: avg=17.59µs min=5.64µs   med=14.56µs max=1.2ms    p(90)=22.35µs p(95)=32.74µs
+    kafka_writer_batch_size............: 190688   158.895683/s
+    kafka_writer_batch_timeout.........: 0s       min=0s          max=0s 
+    kafka_writer_error_count...........: 0        0/s
+    kafka_writer_message_bytes.........: 2.3 GB   2.0 MB/s
+    kafka_writer_message_count.........: 19068800 15889.56833/s
+    kafka_writer_read_timeout..........: 0s       min=0s          max=0s 
+    kafka_writer_retries_count.........: 0        0/s
+    kafka_writer_wait_seconds..........: avg=0s      min=0s       med=0s      max=0s       p(90)=0s      p(95)=0s     
+    kafka_writer_write_count...........: 19068800 15889.56833/s
+    kafka_writer_write_seconds.........: avg=1.75ms  min=564.9µs  med=1.45ms  max=120.94ms p(90)=2.23ms  p(95)=3.27ms 
+    kafka_writer_write_timeout.........: 0s       min=0s          max=0s 
+
+    EXECUTION
+    iteration_duration.................: avg=2.02ms  min=760.81µs med=1.71ms  max=121.51ms p(90)=2.52ms  p(95)=3.63ms 
+    iterations.........................: 190688   158.895683/s
+    vus................................: 0        min=0           max=33 
+    vus_max............................: 50       min=50          max=50 
+
+    NETWORK
+    data_received......................: 0 B      0 B/s
+    data_sent..........................: 0 B      0 B/s
+
+
+

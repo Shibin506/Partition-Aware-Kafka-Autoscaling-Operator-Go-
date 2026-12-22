@@ -23,7 +23,9 @@ spec:
             - {name: SEED, value: "1"}
           volumeMounts: [{name: scripts, mountPath: /scripts}]
           resources:
-            requests: {cpu: "1", memory: 512Mi}
+            # A reservation only, so the pod is schedulable next to 12 workers on a
+            # one-node kind cluster; with no limit, k6 still uses what it needs.
+            requests: {cpu: 250m, memory: 512Mi}
       volumes:
         - name: scripts
           configMap: {name: k6-scripts}
